@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <div class="section">
+        <div class="container">
+
+            <h2 class="fw-bold mb-5">Solicitud de Cotización</h2>
+
+            {% if items %}
+
+                <div class="card-custom mb-5">
+
+                    {% for item in items %}
+                        <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-3">
+
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    {{ item.producto.part_number }}
+                                </h5>
+
+                                <small class="text-muted">
+                                    {{ item.producto.get_tipo_display }} |
+                                    {{ item.producto.aleacion }}
+                                    {% if item.producto.diametro %}
+                                        | Ø {{ item.producto.diametro }}
+                                    {% endif %}
+                                </small>
+                            </div>
+
+                            <div class="text-end">
+                                <strong>{{ item.cantidad }} {{ item.unidad }}</strong>
+                                <br>
+                                <a href="{% url 'eliminar_cotizacion' item.producto.id %}"
+                                   class="btn btn-sm btn-danger mt-2">
+                                    Eliminar
+                                </a>
+                            </div>
+
+                        </div>
+                    {% endfor %}
+
+                    <div class="mt-4 text-end">
+                        <strong>Total de productos:</strong> {{ total_items }}
+                    </div>
+
+                </div>
+
+                <!-- FORMULARIO CLIENTE -->
+                <div class="card-custom">
+
+                    <h4 class="fw-bold mb-4">Datos del Cliente</h4>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <input type="text"
+                                       name="nombre"
+                                       class="form-control"
+                                       placeholder="Nombre completo"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <input type="text"
+                                       name="empresa"
+                                       class="form-control"
+                                       placeholder="Empresa">
+                            </div>
+
+                            <div class="col-md-6">
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       placeholder="Correo electrónico"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <input type="text"
+                                       name="telefono"
+                                       class="form-control"
+                                       placeholder="Teléfono">
+                            </div>
+
+                            <div class="col-12">
+                            <textarea name="mensaje"
+                                      class="form-control"
+                                      rows="4"
+                                      placeholder="Comentarios adicionales"></textarea>
+                            </div>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-dark mt-4 w-100">
+                            Enviar Solicitud de Cotización
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                <div class="card-custom text-center">
+                    <h5>No hay productos en la cotización</h5>
+                    <a href="/catalogo/" class="btn btn-dark mt-3">
+                        Ir al Catálogo
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Coast Metal Supply</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        /* 🔹 Fondo general */
+        body {
+            background-color: #f4f6f8;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* 🔹 Navbar industrial */
+        .navbar {
+            background-color: #1f3a5f !important;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            opacity: 0.8;
+        }
+
+        /* 🔹 Hero industrial */
+        .hero-industrial {
+            background-color: #4b5563;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-title {
+            font-weight: 800;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            color: white;
+        }
+
+        .hero-subtitle {
+            font-weight: 500;
+            letter-spacing: 3px;
+            font-size: 0.95rem;
+            color: #e5e7eb;
+        }
+
+        /* 🔹 Cards */
+        .card {
+            border-radius: 12px;
+        }
+
+        /* 🔹 Tabla */
+        .table {
+            font-size: 0.9rem;
+        }
+
+        .table thead {
+            background-color: #1f2937;
+            color: white;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #eef2f7;
+            transition: 0.2s ease;
+        }
+
+        /* 🔹 Botones */
+        .btn-dark {
+            background-color: #1f3a5f;
+            border: none;
+        }
+
+        .btn-dark:hover {
+            background-color: #274b78;
+            transform: translateY(-2px);
+            transition: 0.2s ease;
+        }
+
+        .btn-sm {
+            transition: all 0.2s ease;
+        }
+
+        .btn-sm:hover {
+            transform: scale(1.05);
+        }
+
+        /* 🔹 Footer */
+        footer {
+            margin-top: 80px;
+            padding: 30px 0;
+            background-color: #1f2937;
+            color: #d1d5db;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        /* 🔹 Animación suave global */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .mini-cantidad {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            width: 120px;
+            z-index: 10;
+        }
+
+        .mini-cantidad input {
+            margin-bottom: 5px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- 🔹 Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand" href="/">
+            COAST METAL SUPPLY
+        </a>
+
+        <div class="d-flex align-items-center">
+
+            <a class="nav-link me-3" href="{% url 'catalogo' %}">
+                Catálogo
+            </a>
+
+            {% with request.session.carrito|length as total %}
+                <a class="nav-link position-relative" href="{% url 'cotizacion' %}">
+                    <i class="bi bi-file-earmark-text"></i> Cotización
+                    {% if total %}
+                        <span class="badge bg-light text-dark position-absolute top-0 start-100 translate-middle">
+                        {{ total }}
+                    </span>
+                    {% endif %}
+                </a>
+            {% endwith %}
+
+        </div>
+
+    </div>
+</nav>
+
+<!-- 🔹 Mensajes -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success text-center m-0 fade-in">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<!-- 🔹 Contenido dinámico -->
+<div class="fade-in">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<!-- 🔹 Footer -->
+<footer>
+    © 2026 Coast Metal Supply
+    <br>
+    Soluciones industriales en aluminio de precisión
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<div id="toast-success" class="toast-custom d-none">
+    ✔ Producto agregado a cotización
+</div>
+
+<style>
+    .toast-custom {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #1f7a3a;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-weight: 500;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        z-index: 9999;
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .toast-custom.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
+</body>
+</html>

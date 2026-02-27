@@ -1,0 +1,7 @@
+EMAIL PRUEBAS SMTP
+
+email: pruebacmsweb@gmail.com
+pwd:Adminprueba1
+
+
+

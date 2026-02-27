@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block content %}
+
+    <!-- HERO -->
+    <section class="hero-industrial">
+        <div class="container text-center">
+            <h1 class="hero-title">INVENTARIO INDUSTRIAL DE ALUMINIO</h1>
+            <p class="hero-subtitle">PRECISIÓN • CALIDAD • DISPONIBILIDAD INMEDIATA</p>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- FILTROS -->
+        <div class="card shadow-sm mb-4 border-0">
+            <div class="card-body">
+                <form method="GET" class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Número de Parte</label>
+                        <input type="text"
+                               id="busquedaInstantanea"
+                               name="q"
+                               class="form-control"
+                               placeholder="Ej: 316R61"
+                               value="{{ query|default:'' }}">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">Tipo</label>
+                        <select name="tipo" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="ROD" {% if tipo_selected == "ROD" %}selected{% endif %}>Rod</option>
+                            <option value="HEX" {% if tipo_selected == "HEX" %}selected{% endif %}>Hex</option>
+                            <option value="SQ" {% if tipo_selected == "SQ" %}selected{% endif %}>Square</option>
+                            <option value="RECT" {% if tipo_selected == "RECT" %}selected{% endif %}>Rect</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Aleación</label>
+                        <select name="aleacion" class="form-select">
+                            <option value="">Todas</option>
+                            {% for alea in aleaciones %}
+                                <option value="{{ alea }}"
+                                        {% if aleacion_selected == alea %}selected{% endif %}>
+                                    {{ alea }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-dark w-100">
+                            Aplicar
+                        </button>
+                    </div>
+
+                    {% if query or tipo_selected or aleacion_selected %}
+                        <div class="col-md-2">
+                            <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary w-100">
+                                Limpiar
+                            </a>
+                        </div>
+                    {% endif %}
+
+                </form>
+            </div>
+        </div>
+
+        <!-- TABLA -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+
+                <div class="table-responsive">
+                    <table id="tablaCatalogo" class="table table-hover table-sm align-middle mb-0">
+
+                        <thead>
+                        <tr>
+                            <th>Parte</th>
+                            <th>Tipo</th>
+                            <th>Aleación</th>
+                            <th>Diámetro</th>
+                            <th>Peso/Pie</th>
+                            <th>Peso/Pieza</th>
+                            <th class="text-center">+</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for producto in productos %}
+                            <tr>
+                                <td class="fw-semibold">{{ producto.part_number }}</td>
+                                <td>{{ producto.get_tipo_display }}</td>
+                                <td>{{ producto.aleacion }}</td>
+                                <td>{{ producto.diametro|default:"-" }}</td>
+                                <td>{{ producto.peso_pie }}</td>
+                                <td>{{ producto.peso_pieza }}</td>
+
+                                <td class="text-center position-relative">
+
+                                    <button class="btn btn-sm btn-dark abrir-cantidad"
+                                            data-id="{{ producto.id }}">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+
+                                    <div class="mini-cantidad d-none">
+                                        <input type="number"
+                                               min="1"
+                                               value="1"
+                                               class="form-control form-control-sm cantidad-input">
+                                        <button class="btn btn-sm btn-primary btn-agregar">
+                                            OK
+                                        </button>
+                                    </div>
+
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+                {% if productos.has_other_pages %}
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+
+                            {% if productos.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?page=
+                                               {{ productos.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tipo_selected %}&tipo={{ tipo_selected }}{% endif %}{% if aleacion_selected %}&aleacion={{ aleacion_selected }}{% endif %}">
+                                        Anterior
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in productos.paginator.page_range %}
+                                {% if productos.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > productos.number|add:'-3' and num < productos.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                           href="?page=
+                                                   {{ num }}{% if query %}&q={{ query }}{% endif %}{% if tipo_selected %}&tipo={{ tipo_selected }}{% endif %}{% if aleacion_selected %}&aleacion={{ aleacion_selected }}{% endif %}">
+                                            {{ num }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if productos.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?page=
+                                               {{ productos.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if tipo_selected %}&tipo={{ tipo_selected }}{% endif %}{% if aleacion_selected %}&aleacion={{ aleacion_selected }}{% endif %}">
+                                        Siguiente
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                        </ul>
+                    </nav>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.querySelectorAll(".abrir-cantidad").forEach(btn => {
+                btn.addEventListener("click", function () {
+
+                    let container = this.parentElement;
+                    let mini = container.querySelector(".mini-cantidad");
+
+                    mini.classList.toggle("d-none");
+                });
+            });
+
+            document.querySelectorAll(".btn-agregar").forEach(btn => {
+                btn.addEventListener("click", function () {
+
+                    let container = this.closest("td");
+                    let productoId = container.querySelector(".abrir-cantidad").dataset.id;
+                    let cantidad = container.querySelector(".cantidad-input").value;
+
+                    fetch(`/agregar-ajax/${productoId}/`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded",
+                            "X-CSRFToken": "{{ csrf_token }}"
+                        },
+                        body: `cantidad=${cantidad}`
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+
+                                let badge = document.querySelector(".badge");
+                                if (badge) {
+                                    badge.innerText = data.total;
+                                }
+
+                                // Mostrar toast
+                                let toast = document.getElementById("toast-success");
+                                toast.classList.remove("d-none");
+                                toast.classList.add("show");
+
+                                setTimeout(() => {
+                                    toast.classList.remove("show");
+                                    setTimeout(() => {
+                                        toast.classList.add("d-none");
+                                    }, 300);
+                                }, 2000);
+
+                                container.querySelector(".mini-cantidad").classList.add("d-none");
+                            }
+                        });
+                });
+            });
+        });
+        // Filtro en vivo por número de parte
+        document.getElementById("busquedaInstantanea")
+            .addEventListener("keyup", function () {
+
+                let filtro = this.value.toLowerCase();
+                let filas = document.querySelectorAll("#tablaCatalogo tbody tr");
+
+                filas.forEach(fila => {
+                    let texto = fila.children[0].innerText.toLowerCase();
+                    fila.style.display = texto.includes(filtro) ? "" : "none";
+                });
+            });
+
+    </script>
+
+{% endblock %}
